@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# sigmaos-screen — GNU screen session manager for SigmaOS.
+# Manage screen(1) sessions: list, create, attach, kill, hardcopy.
+# Complements sigmaos-tmux (tmux) and sigmaos-zellij.
+# Inspired by screen(1), byobu, and abduco session detach/reattach.
+#
+# Commands:
+#   sigmaos-screen ls                  List screen sessions
+#   sigmaos-screen new [NAME] [CMD]    Create detached session
+#   sigmaos-screen attach [NAME]       Attach to session
+#   sigmaos-screen kill [NAME]         Kill session
+#   sigmaos-screen hardcopy NAME FILE  Dump scrollback to FILE
+#   -h, --help                         Show this help
+#
+# Exit code: 0 ok, 1 usage, 2 screen missing.
+
+set -u
+PROG="sigmaos-screen"
+SCREEN="${SIGMAOS_SCREEN:-screen}"
+SESSION="${SIGMAOS_SCREEN_SESSION:-main}"
+
+usage() {
+    cat <<EOF
+Usage: $PROG <command> [args]
+
+  ls                        List screen sessions
+  new [NAME] [CMD...]       Create detached session
+  attach [NAME]             Attach to session
+  kill [NAME]               Kill session
+  hardcopy NAME FILE        Dump pane scrollback to FILE
+  -h, --help                Show this help
+EOF
+}
+
+have_screen() {
+    command -v "$SCREEN" >/dev/null 2>&1 || {
+        echo "$PROG: screen not installed (sudo pacman -S screen)" >&2; return 2; }
+}
+
+cmd_ls() {
+    have_screen || return 2
+    "$SCREEN" -ls 2>/dev/null || echo "(no sessions)"
+}
+
+cmd_new() {
+    have_screen || return 2
+    local name="${1:-$SESSION}"; shift 2>/dev/null || true
+    if [[ $# -gt 0 ]]; then
+        "$SCREEN" -dmS "$name" "$@" && echo "created: $name"
+    else
+        "$SCREEN" -dmS "$name" && echo "created: $name"
+    fi
+}
+
+cmd_attach() {
+    have_screen || return 2
+    local name="${1:-$SESSION}"
+    exec "$SCREEN" -r "$name" 2>/dev/null || exec "$SCREEN" -x "$name"
+}
+
+cmd_kill() {
+    have_screen || return 2
+    local name="${1:-$SESSION}"
+    "$SCREEN" -S "$name" -X quit && echo "killed: $name" || echo "no session: $name"
+}
+
+cmd_hardcopy() {
+    have_screen || return 2
+    local name="${1:-}" file="${2:-}"
+    [[ -n "$name" && -n "$file" ]] || { echo "Usage: $PROG hardcopy NAME FILE" >&2; return 1; }
+    "$SCREEN" -S "$name" -X hardcopy "$file" && echo "saved: $file"
+}
+
+case "${1:-ls}" in
+    ls)       cmd_ls ;;
+    new)      shift; cmd_new "$@" ;;
+    attach)   shift; cmd_attach "$@" ;;
+    kill)     shift; cmd_kill "$@" ;;
+    hardcopy) shift; cmd_hardcopy "$@" ;;
+    -h|--help|help) usage; exit 0 ;;
+    "")       cmd_ls ;;
+    *) echo "$PROG: unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac
