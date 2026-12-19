@@ -1,6 +1,6 @@
 ---
 name: sigmaos-screen-maintenance
-description: Maintain SigmaOS-screen (sigmaos): GNU screen session manager — ls/new/attach/kill/hardcopy.
+description: "Maintain SigmaOS-screen (sigmaos): GNU screen session manager — ls/new/attach/kill/hardcopy."
 ---
 
 # SigmaOS-screen Maintenance & Parity Skill
