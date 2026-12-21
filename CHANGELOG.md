@@ -1,12 +1,11 @@
 # Changelog
 
-All notable changes to `SigmaOS-screen` are documented in this file.
-
-The format is based on Keep a Changelog, and this project adheres to
-Semantic Versioning for its component contract.
-
-## [Unreleased]
+## Unreleased
 
 ### Added
 
-- Initial SigmaOS component implementation: GNU screen session manager — ls/new/attach/kill/hardcopy.
+- initial screen component (2026-12-06, `fd9b3e6`)
+
+### Changed
+
+- tools-sigmaos.sh: replace stub with working interconnect tool (2026-12-08, `6313961`)
