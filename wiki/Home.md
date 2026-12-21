@@ -4,7 +4,7 @@ GNU screen session manager — ls/new/attach/kill/hardcopy.
 
 ## Overview
 
-`SigmaOS-screen` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-screen` — GNU screen session manager — ls/new/attach/kill/hardcopy. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
